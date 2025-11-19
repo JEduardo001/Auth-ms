@@ -30,6 +30,7 @@ public class AuthController {
 
     @PostMapping("/login/{username}/{password}")
     public ResponseEntity<Object> login(@PathVariable String username, @PathVariable String password){
+        System.out.println("logindsadasdsas");
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(username,password)
         );
@@ -53,6 +54,8 @@ public class AuthController {
 
     @GetMapping("/getAuthUser/{idUser}")
     public ResponseEntity<Object> getAuthUser(@PathVariable Long idUser){
+        System.out.println("etreee");
+
         AuthEntity auth = authService.getAuthUserById(idUser);
         return ResponseEntity.status(HttpStatus.OK).body(DtoResponseApi.builder()
                 .message("Auth obtained")

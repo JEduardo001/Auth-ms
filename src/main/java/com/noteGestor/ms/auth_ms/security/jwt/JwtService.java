@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.security.Key;
 import java.util.Date;
+import java.util.List;
 
 @Service
 public class JwtService {
@@ -20,6 +21,7 @@ public class JwtService {
     public String generateToken(String username){
         return Jwts.builder()
                 .setSubject(username)
+                .claim("roles", List.of())
                 .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24)) // 1 día
                 .setIssuedAt(new Date())
                 .signWith(getKey(), SignatureAlgorithm.HS384)

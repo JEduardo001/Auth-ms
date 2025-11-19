@@ -42,10 +42,10 @@ public class GlobalSecurity {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
         http
                 .csrf(AbstractHttpConfigurer::disable)
-                .cors(cors -> cors.configurationSource(corsConfiguration()))
                 .authorizeHttpRequests(auth -> auth
                                 .requestMatchers("auth/login/**").permitAll()
                                 .requestMatchers("auth/register/**").permitAll()
+                                .requestMatchers("/auth/getAuthUser/**").permitAll()
                                 .anyRequest().authenticated()
                         )
                 .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class);
@@ -58,16 +58,4 @@ public class GlobalSecurity {
         return authenticationConfiguration.getAuthenticationManager();
     }
 
-    @Bean
-    public CorsConfigurationSource corsConfiguration(){
-        CorsConfiguration cors = new CorsConfiguration();
-        cors.setAllowCredentials(true);
-        cors.setAllowedHeaders(List.of("Content-Type", "Authentication"));
-        cors.setAllowedMethods(List.of("GET","POST","PUT","DELETE","OPTIONS")) ;
-        cors.setAllowedOrigins(List.of("http://localhost:3000"));
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**",cors);
-        return source;
-    }
 }
