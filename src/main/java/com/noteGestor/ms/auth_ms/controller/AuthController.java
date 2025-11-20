@@ -2,6 +2,7 @@ package com.noteGestor.ms.auth_ms.controller;
 
 import com.noteGestor.ms.auth_ms.dto.DtoResponseApi;
 import com.noteGestor.ms.auth_ms.dto.DtoResponseApiWithToken;
+import com.noteGestor.ms.auth_ms.dto.entities.DtoAllDataUser;
 import com.noteGestor.ms.auth_ms.dto.entities.create.DtoCreateAuthUser;
 import com.noteGestor.ms.auth_ms.dto.entities.update.DtoUpdateAuthUser;
 import com.noteGestor.ms.auth_ms.entity.AuthEntity;
@@ -30,7 +31,6 @@ public class AuthController {
 
     @PostMapping("/login/{username}/{password}")
     public ResponseEntity<Object> login(@PathVariable String username, @PathVariable String password){
-        System.out.println("logindsadasdsas");
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(username,password)
         );
@@ -52,11 +52,9 @@ public class AuthController {
         );
     }
 
-    @GetMapping("/getAuthUser/{idUser}")
-    public ResponseEntity<Object> getAuthUser(@PathVariable Long idUser){
-        System.out.println("etreee");
-
-        AuthEntity auth = authService.getAuthUserById(idUser);
+    @GetMapping("/getAuthUser/{username}")
+    public ResponseEntity<Object> getAuthUser(@PathVariable String username){
+        DtoAllDataUser auth = authService.getAuthWithAllData(username);
         return ResponseEntity.status(HttpStatus.OK).body(DtoResponseApi.builder()
                 .message("Auth obtained")
                 .status(HttpStatus.OK.value())

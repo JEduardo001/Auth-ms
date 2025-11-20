@@ -1,6 +1,13 @@
 package com.noteGestor.ms.auth_ms.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.noteGestor.ms.auth_ms.client.UserClientMS;
+import com.noteGestor.ms.auth_ms.dto.DtoResponseApi;
+import com.noteGestor.ms.auth_ms.dto.entities.DtoAllDataUser;
+import com.noteGestor.ms.auth_ms.dto.entities.DtoUser;
 import com.noteGestor.ms.auth_ms.dto.entities.create.DtoCreateAuthUser;
+import com.noteGestor.ms.auth_ms.dto.entities.create.DtoCreateUser;
 import com.noteGestor.ms.auth_ms.dto.entities.update.DtoUpdateAuthUser;
 import com.noteGestor.ms.auth_ms.entity.AuthEntity;
 import com.noteGestor.ms.auth_ms.entity.RoleEntity;
@@ -24,11 +31,15 @@ public class AuthService {
     private final AuthRepository userRepository;
     private final RoleService roleService;
     private final PasswordEncoder passwordEncoder;
+    private final UserClientMS userClientMS;
+    private final ObjectMapper objectMapper;
 
-    private AuthService(AuthRepository userRepository,RoleService roleService,PasswordEncoder passwordEncoder){
+    private AuthService(AuthRepository userRepository,RoleService roleService,PasswordEncoder passwordEncoder,UserClientMS userClientMS,ObjectMapper objectMapper){
         this.userRepository = userRepository;
         this.roleService = roleService;
         this.passwordEncoder = passwordEncoder;
+        this.userClientMS = userClientMS;
+        this.objectMapper = objectMapper;
     }
 
     public AuthEntity register(DtoCreateAuthUser data){
@@ -38,6 +49,8 @@ public class AuthService {
 
         userRepository.findByEmail(data.getEmail())
                 .ifPresent(r -> { throw new ExceptionEmailAlreadyInUse();});
+
+       userClientMS.registerUser(data.getUsername());
 
         String passwordHashed = passwordEncoder.encode(data.getPassword());
         return userRepository.save(AuthEntity.builder()
@@ -56,6 +69,21 @@ public class AuthService {
 
     public AuthEntity getAuthUserById(Long idUser){
         return userRepository.findById(idUser).orElseThrow(ExceptionNotUserFound::new);
+    }
+
+    public DtoAllDataUser getAuthWithAllData(String username){
+        AuthEntity auth = userRepository.findByUsername(username).orElseThrow(ExceptionNotUserFound::new);
+
+        DtoResponseApi response = userClientMS.getUserNotes(username);
+
+        Set<Long> idNotes = objectMapper.convertValue(
+                response.getData(),
+                new TypeReference<Set<Long>>() {}
+        );
+        DtoAllDataUser dataUser = objectMapper.convertValue(auth,DtoAllDataUser.class);
+        dataUser.setIdNotes(idNotes);
+
+        return dataUser;
     }
 
     public AuthEntity updateAuthUser(DtoUpdateAuthUser data){

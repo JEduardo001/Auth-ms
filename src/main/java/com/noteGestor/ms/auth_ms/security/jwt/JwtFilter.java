@@ -33,13 +33,11 @@ public class JwtFilter extends OncePerRequestFilter {
 
         try{
             String authHeader = request.getHeader("Authorization");
-            System.out.println("66666");
 
             if (authHeader == null || !authHeader.startsWith("Bearer ")) {
                 filterChain.doFilter(request, response);
                 return;
             }
-            System.out.println("333333");
 
             String token = authHeader.substring(7);
             String username = jwtService.getSubject(token);
@@ -47,7 +45,6 @@ public class JwtFilter extends OncePerRequestFilter {
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
                 UserDetails userDetails = userDetailsServiceImpl.loadUserByUsername(username);
-                System.out.println("11111");
 
                 if (jwtService.tokenIsValid(token, userDetails)) {
 
@@ -59,7 +56,6 @@ public class JwtFilter extends OncePerRequestFilter {
             }
             filterChain.doFilter(request, response);
         }catch(Exception e){
-            System.out.println("errordsadsa");
             e.getStackTrace();
         }
     }

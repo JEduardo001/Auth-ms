@@ -1,5 +1,7 @@
 package com.noteGestor.ms.auth_ms.exception;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.noteGestor.ms.auth_ms.dto.DtoResponseApi;
 import com.noteGestor.ms.auth_ms.exception.customExceptions.*;
 import jakarta.validation.ConstraintViolationException;
@@ -10,6 +12,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.MissingPathVariableException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 @ControllerAdvice
 public class GlobalException {
@@ -86,6 +89,19 @@ public class GlobalException {
                         .message("Bad body data").build()
         );
     }
+
+    @ExceptionHandler(WebClientResponseException.class)
+    public ResponseEntity<Object> handleWebClient(WebClientResponseException ex) throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        String body = ex.getResponseBodyAsString();
+
+        int status = ex.getRawStatusCode();
+
+        DtoResponseApi<Object> response = mapper.readValue(body, DtoResponseApi.class);
+
+        return ResponseEntity.status(status).body(response);
+    }
+
 
 
 
